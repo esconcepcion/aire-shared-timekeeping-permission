@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="An AIRE Institute research proposal on how independent systems could exchange an archive date, preserve its provenance, and verify permission to share it.">
+  <title>Shared Timekeeping &amp; Permission · AIRE Institute</title>
+  <style>
+    :root {
+      --bg: #0e0f10;
+      --rail: #0f1011;
+      --panel: #121314;
+      --raised: #191a1b;
+      --line: #333536;
+      --text: #f2f2f2;
+      --body: #c0c1c2;
+      --muted: #adafb1;
+      --gold: #c2ac80;
+      --rail-width: 14.6rem;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+    body { font-size: 1rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:hover { color: var(--gold); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .skip { position: absolute; left: 1rem; top: -8rem; z-index: 10; background: var(--text); color: var(--bg); padding: .5rem 1rem; }
+    .skip:focus { top: .5rem; }
+    .layout { display: grid; grid-template-columns: var(--rail-width) minmax(0, 1fr); }
+    .rail {
+      height: 100vh; height: 100dvh; position: sticky; top: 0;
+      border-right: 1px solid var(--line); background: var(--rail);
+      padding: 2.15rem 0 1.5rem; display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .brand { margin: 0 1.5rem; text-decoration: none; width: fit-content; }
+    .wordmark { display: block; font-size: .85rem; font-weight: 600; letter-spacing: .21em; }
+    .submark, .label, .rail nav a, .button, .state-picker legend, .record dt {
+      font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; line-height: 1.5;
+    }
+    .submark { display: block; color: var(--muted); margin-top: .25rem; font-size: .59rem; letter-spacing: .16em; }
+    .rail nav { margin-top: 4.1rem; }
+    .rail nav a {
+      display: flex; gap: .8rem; align-items: center; padding: .9rem 1.5rem;
+      color: var(--muted); text-decoration: none; border-left: 2px solid transparent;
+    }
+    .rail nav a::before { content: ""; width: .35rem; height: .35rem; border: 1px solid currentColor; flex: none; }
+    .rail nav a:hover, .rail nav a[aria-current="location"] { background: var(--raised); border-color: var(--gold); color: var(--text); }
+    .rail nav a[aria-current="location"]::before { background: var(--gold); border-color: var(--gold); }
+    .rail-footer { margin: auto 1.5rem 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .77rem; color: var(--muted); }
+    .content { min-width: 0; width: 100%; max-width: 99rem; margin: 0 auto; padding: 0 clamp(1.5rem, 4.1vw, 5rem); }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-height: 4.5rem; border-bottom: 1px solid var(--line); }
+    .label { color: var(--muted); letter-spacing: .16em; }
+    .status { display: inline-flex; gap: .55rem; align-items: center; }
+    .status::before { content: ""; width: .45rem; height: .45rem; background: var(--gold); border-radius: 50%; }
+    .hero { padding: clamp(3.25rem, 5.4vw, 6rem) 0 clamp(3rem, 5vw, 5rem); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(16rem, .78fr); gap: clamp(2rem, 4.2vw, 5rem); align-items: center; }
+    h1, h2, h3 { font-weight: 400; }
+    h1 { font-size: clamp(2.75rem, 5.15vw, 5.2rem); line-height: 1.02; letter-spacing: -.055em; }
+    h1 em { display: block; color: var(--gold); font-weight: 400; }
+    .lead { max-width: 47ch; color: var(--body); margin: 1.6rem 0; font-size: clamp(1rem, 1.18vw, 1.2rem); line-height: 1.65; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: .9rem; min-height: 2.8rem;
+      padding: .72rem 1.1rem; font-family: inherit; font-weight: 600; text-decoration: none;
+      color: #101010; background: var(--gold); border: 1px solid var(--gold); border-radius: 0; cursor: pointer;
+    }
+    .button:hover { color: #101010; background: #d5c29e; }
+    .record, .panel { border: 1px solid var(--line); background: var(--panel); }
+    .record { padding: clamp(1.35rem, 2.25vw, 2.2rem); border-top: 2px solid var(--gold); }
+    .record blockquote { margin: 1.3rem 0 1.6rem; font-size: clamp(2rem, 3.1vw, 3.45rem); line-height: 1.12; letter-spacing: -.045em; }
+    .record dl div { display: grid; grid-template-columns: 5.2rem 1fr; gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .record dl div:last-child { padding-bottom: 0; }
+    .record dt { color: var(--muted); font-size: .6rem; }
+    .record dd { font-size: .86rem; line-height: 1.55; }
+    .section { border-top: 1px solid var(--line); padding: clamp(2.7rem, 4.4vw, 4.75rem) 0; scroll-margin-top: 1rem; }
+    h2 { max-width: 28ch; font-size: clamp(1.95rem, 3.15vw, 3.45rem); letter-spacing: -.045em; line-height: 1.11; margin-bottom: 1.1rem; }
+    h3, .cards h4 { font-size: 1.2rem; line-height: 1.3; letter-spacing: -.025em; font-weight: 400; }
+    .intro, .prose { max-width: 69ch; color: var(--body); }
+    .intro + .intro, .prose p + p { margin-top: .7rem; }
+    .cards { margin-top: 1.8rem; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .cards article { background: var(--panel); padding: clamp(1rem, 1.8vw, 1.8rem); }
+    .cards p, .role dd { margin-top: .55rem; color: var(--body); font-size: .93rem; }
+    .case { margin: 1.6rem 0; }
+    .case .panel { padding: clamp(1.25rem, 2.4vw, 2.2rem); }
+    .case h3 { margin-bottom: .4rem; }
+    .case .state-result { border-left: 2px solid var(--gold); padding: .1rem 0 .15rem 1rem; }
+    .state-result + .state-result { margin-top: 1rem; }
+    .state-result p { color: var(--body); max-width: 62ch; }
+    .state-picker { border: 0; padding: 0; margin: 0 0 1.25rem; }
+    .state-picker legend { color: var(--muted); padding: 0; margin-bottom: .5rem; }
+    .choices { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .choices label { position: relative; cursor: pointer; }
+    .choices input { position: absolute; opacity: 0; }
+    .choices span { display: block; border: 1px solid var(--line); padding: .53rem .85rem; font-size: .86rem; }
+    .choices input:checked + span { color: var(--gold); border-color: var(--gold); background: var(--raised); }
+    .choices input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .roles { margin-top: 1.8rem; }
+    .role { display: grid; grid-template-columns: minmax(10rem, .73fr) minmax(0, 1.6fr); gap: 2rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); }
+    .role dt { color: var(--text); font-weight: 500; }
+    .role dd { margin: 0; max-width: 67ch; }
+    .more { border-block: 1px solid var(--line); margin-top: .5rem; }
+    .more summary { display: list-item; cursor: pointer; padding: 1rem 0; color: var(--gold); }
+    .more .roles { margin: 0; }
+    .office { margin-top: 2rem; padding: clamp(1.2rem, 2.6vw, 2.4rem); border-top: 2px solid var(--gold); scroll-margin-top: 1rem; }
+    .office > h3 { font-size: clamp(1.75rem, 2.8vw, 2.6rem); line-height: 1.12; letter-spacing: -.045em; margin: .6rem 0 1rem; }
+    .office h4 { margin-top: 1.5rem; font-size: 1.05rem; font-weight: 500; }
+    .office .roles { margin-top: .6rem; }
+    .office .button { margin-top: 1rem; }
+    .invitation { border-left: 2px solid var(--gold); background: var(--panel); padding: clamp(1.2rem, 2.5vw, 2.1rem); margin-top: 1.45rem; }
+    .invitation h3 { margin-bottom: .7rem; }
+    .actions { margin-top: 1.1rem; display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
+    #copy-status { font-size: .87rem; color: var(--body); }
+    footer { border-top: 1px solid var(--line); padding: 1.3rem 0 2rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .65rem 1rem; }
+    footer a { font-size: .85rem; color: var(--body); }
+    @media (max-width: 76rem) and (min-width: 52.01rem) {
+      :root { --rail-width: 11.4rem; }
+      .content { padding-inline: 2rem; }
+      .hero { grid-template-columns: minmax(0, 1.2fr) minmax(13rem, .85fr); gap: 1.5rem; }
+    }
+    @media (max-width: 52rem) {
+      .layout { display: block; }
+      .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1rem 0 0; overflow: visible; }
+      .brand { margin-inline: 1.25rem; }
+      .rail nav { display: flex; flex-wrap: wrap; margin: .85rem .7rem 0; }
+      .rail nav a { padding: .65rem .55rem; border: 0; border-bottom: 2px solid transparent; letter-spacing: .055em; }
+      .rail nav a::before, .rail-footer { display: none; }
+      .content { padding-inline: 1.25rem; }
+      .top { min-height: 3.35rem; }
+    }
+    @media (max-width: 42rem) {
+      .rail nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .rail nav a { grid-column: span 2; justify-content: center; padding-inline: .1rem; }
+      .rail nav a:nth-last-child(-n + 2) { grid-column: span 3; }
+      .hero, .role { grid-template-columns: 1fr; }
+      .hero { gap: 1.75rem; padding-top: 2.6rem; }
+      .cards { grid-template-columns: 1fr; }
+      .role { gap: .35rem; }
+      .role dt { color: var(--gold); }
+      .top .label { font-size: .6rem; letter-spacing: .08em; }
+    }
+    @media print {
+      :root { color-scheme: light; --bg: white; --panel: white; --text: #111; --body: #222; --muted: #444; --gold: #55462b; --line: #aaa; }
+      .layout { display: block; }
+      .rail, .button, .state-picker, .actions, .skip { display: none !important; }
+      .content { max-width: none; padding: 0; }
+      .section, .hero { padding-block: 1.25rem; }
+      h1 { font-size: 2.7rem; } h2 { font-size: 1.65rem; }
+      .record, .role, .cards article, .invitation, .state-result { break-inside: avoid; }
+      .state-result[hidden] { display: block !important; margin-top: .7rem; }
+      .more summary { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the proposal</a>
+  <div class="layout">
+    <header class="rail">
+      <a class="brand" href="#proposal" aria-label="Visionaire, return to the proposal">
+        <span class="wordmark">VISIONAIRE</span>
+        <span class="submark">Global Group · OS 04</span>
+      </a>
+      <nav aria-label="Proposal sections">
+        <a href="#proposal">Proposal</a>
+        <a href="#test">Test design</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#stewardship-office">Stewardship Office</a>
+        <a href="#invitation">Invitation</a>
+      </nav>
+      <a class="rail-footer" href="https://www.aire-institute.org/research">AIRE Institute research ↗</a>
+    </header>
+    <div class="content">
+      <main id="main" tabindex="-1">
+        <div class="top">
+          <span class="label">AIRE Institute / Research</span>
+          <span class="label status">Working proposal</span>
+        </div>
+        <section class="hero" id="proposal" aria-labelledby="title">
+          <div>
+            <h1 id="title">Shared Timekeeping <em>&amp; Permission</em></h1>
+            <p class="lead">A family archive dates a letter to “spring 1948.” It gives one researcher permission to see that date for 30 days. Can two independent systems preserve the uncertainty, identify the source, and respect the limit?</p>
+            <a class="button" href="#test">Explore the test <span aria-hidden="true">↓</span></a>
+          </div>
+          <figure class="record">
+            <figcaption class="label">Fictional archive record</figcaption>
+            <blockquote>“Spring 1948”</blockquote>
+            <dl>
+              <div><dt>Source</dt><dd>A family’s catalogue entry</dd></div>
+              <div><dt>Precision</dt><dd>Season and year</dd></div>
+              <div><dt>Disclosure</dt><dd>Date and source note</dd></div>
+              <div><dt>Permission</dt><dd>One researcher · 30 days</dd></div>
+            </dl>
+          </figure>
+        </section>
+
+        <section class="section" id="test" aria-labelledby="test-title">
+          <h2 id="test-title">What would the two systems need to agree on?</h2>
+          <p class="intro">The researcher’s system should preserve the words “spring 1948” and their source. Assigning an exact day would invent evidence. The 30-day permission period starts when the family authorizes the disclosure.</p>
+          <div class="case">
+            <div class="panel">
+              <fieldset class="state-picker" id="state-picker" hidden>
+                <legend>Example grant status</legend>
+                <div class="choices">
+                  <label><input type="radio" name="grant" value="current" checked><span>Current</span></label>
+                  <label><input type="radio" name="grant" value="expired"><span>Expired</span></label>
+                  <label><input type="radio" name="grant" value="revoked"><span>Revoked</span></label>
+                </div>
+              </fieldset>
+              <div id="outcomes" aria-live="polite" aria-atomic="true">
+                <div class="state-result" data-state="current"><h3>Current grant</h3><p>On day 12, the named researcher may receive the date and source note. The letter itself stays with the family. Another recipient would need separate permission.</p></div>
+                <div class="state-result" data-state="expired"><h3>Expired grant</h3><p>On day 31, the archive declines a new request under the original grant. A further disclosure would require fresh permission.</p></div>
+                <div class="state-result" data-state="revoked"><h3>Revoked grant</h3><p>If the family withdraws permission on day 10, the archive declines a new request on day 12. The agreed retention terms govern copies the researcher already received.</p></div>
+              </div>
+            </div>
+          </div>
+          <h3 id="release">Proposed release materials</h3>
+          <div class="cards">
+            <article><h4>Draft specification</h4><p>Describe the event, its original calendar and date precision, its provenance, and the scope and duration of disclosure permission.</p></article>
+            <article><h4>Synthetic examples</h4><p>Use fictional records to explore uncertain dates, partial disclosures, expired grants, and withdrawn consent.</p></article>
+            <article><h4>Conformance tests</h4><p>Give independent teams the same inputs, expected outcomes, and a template for reporting where their systems disagree.</p></article>
+          </div>
+        </section>
+
+        <section class="section" id="architecture" aria-labelledby="architecture-title">
+          <h2 id="architecture-title">The proposed Visionaire architecture</h2>
+          <p class="intro"><strong>Visionaire Global</strong> is a proposed network-native institution. It would convene independent people, offices, and institutions to develop shared rules for participation. Each participant would retain authority over its records, disclosures, and decisions.</p>
+          <p class="intro"><strong>Visionaire Sovereign Network (VSN)</strong> proposes <em>agentic trade routes</em>, repeatable ways for an authorized agent to carry a request across organizations. In the letter example, <em>agentic trust</em> comes down to three questions. Whom does the agent represent? Which fields may it request? Is that authority still current? The receiving archive decides whether to release the date.</p>
+          <p class="intro"><strong>AIRE Institute</strong> proposes studying whether two independent implementations can reach the same result. An archive could participate using its own software.</p>
+          <dl class="roles">
+            <div class="role"><dt>Visionaire Heritage Intelligence</dt><dd>VHI could document who dated the letter, what evidence they used, and why only the season and year are known.</dd></div>
+            <div class="role"><dt>Visionaire Legacy Architecture</dt><dd>The family could keep the letter in its private dossier and choose which details a researcher may see.</dd></div>
+            <div class="role"><dt>Visionaire OS</dt><dd>The family could use the workspace to review the request and record its approval, recipient, and expiry.</dd></div>
+          </dl>
+          <details class="more">
+            <summary>Explore the wider architecture</summary>
+            <dl class="roles">
+              <div class="role"><dt>Visionaire Global Group</dt><dd>VGG would apply the design across its operating businesses. Visionaire Technologies would build and document the proposed reference implementation so other teams could test compatibility.</dd></div>
+              <div class="role"><dt>Visionaire App</dt><dd>The mobile concept gives individuals a place to learn, join a mission, and build relationships through the network.</dd></div>
+            </dl>
+          </details>
+          <section class="office panel" id="stewardship-office" aria-labelledby="office-title">
+            <p class="label">Visionaire Global Foundation (VGF)</p>
+            <h3 id="office-title">Proposed Stewardship Office OS</h3>
+            <p class="intro">VGF would set the stewardship standards for this office within Visionaire OS. Visionaire Technologies would provide the underlying platform. A family or institution could use the office to name its stewards, record their authority, and plan how responsibility passes to the next generation.</p>
+            <h4>A stewardship mandate for the 1948 letter</h4>
+            <dl class="roles">
+              <div class="role"><dt>Family’s instructions</dt><dd>Preserve the catalogue wording “spring 1948.” The named researcher may receive the date and source note for 30 days. The original letter stays with the family.</dd></div>
+              <div class="role"><dt>Steward’s review</dt><dd>Before releasing the date, the named steward would check the recipient, the permitted fields, and whether the family’s grant is still current. The office could record the decision and its grounds.</dd></div>
+              <div class="role"><dt>Handover</dt><dd>A successor could review the family’s instructions, the previous decision, and the next review date. If the grant has expired or the family has withdrawn it, a new disclosure requires fresh permission.</dd></div>
+            </dl>
+            <a class="button" href="https://www.visionaire-group.com/demos/stewardship-office.html">Explore the Stewardship Office demo <span aria-hidden="true">↗</span></a>
+          </section>
+        </section>
+
+        <section class="section" id="invitation" aria-labelledby="invite-title">
+          <h2 id="invite-title">An invitation to independent teams</h2>
+          <p class="intro">At this proposal stage, we welcome ideas about what the examples should cover. The specification, license, and contribution instructions would accompany a future test release.</p>
+          <div class="invitation">
+            <div id="call-text" class="prose">
+              <h3>Help shape Shared Timekeeping &amp; Permission</h3>
+              <p>AIRE Institute invites archivists, researchers, and teams building identity or permissions systems to propose one case that two independent implementations should handle.</p>
+              <p>Describe a fictional record, what is known about its date, who may receive which details, and what the receiving system should do. Where might two careful implementations reach different conclusions?</p>
+            </div>
+            <div class="actions"><button class="button" type="button" id="copy" hidden>Copy invitation</button><span id="copy-status" role="status"></span></div>
+          </div>
+        </section>
+      </main>
+      <footer><span class="label">AIRE Institute · Research</span><a href="https://www.aire-institute.org/research">Explore AIRE research ↗</a></footer>
+    </div>
+  </div>
+  <script>
+    const picker = document.getElementById('state-picker');
+    const outcomes = document.querySelectorAll('[data-state]');
+    function showGrantState() {
+      const selected = picker.querySelector('input:checked').value;
+      for (const outcome of outcomes) outcome.hidden = outcome.dataset.state !== selected;
+    }
+    picker.addEventListener('change', showGrantState);
+    picker.hidden = false;
+    showGrantState();
+
+    const copy = document.getElementById('copy');
+    const status = document.getElementById('copy-status');
+    const invitation = document.getElementById('call-text');
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      const text = Array.from(invitation.children, element => element.textContent.trim()).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Invitation copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(invitation);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Invitation selected. Use your device’s copy command.';
+      }
+    });
+
+    const links = Array.from(document.querySelectorAll('.rail nav a'));
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    function updateNavigation() {
+      const top = Math.min(window.innerHeight * .32, 180);
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= top) current = section;
+      }
+      if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight) {
+        current = sections[sections.length - 1];
+      }
+      for (const link of links) {
+        if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    window.addEventListener('scroll', updateNavigation, { passive: true });
+    window.addEventListener('resize', updateNavigation);
+    updateNavigation();
+
+    const widerArchitecture = document.querySelector('.more');
+    let wasOpen;
+    window.addEventListener('beforeprint', () => {
+      wasOpen = widerArchitecture.open;
+      widerArchitecture.open = true;
+    });
+    window.addEventListener('afterprint', () => { widerArchitecture.open = wasOpen; });
+  </script>
+</body>
+</html>
+
